@@ -111,6 +111,7 @@ just followups            # print the manual steps
 just verify               # everything installed and on PATH in a login shell
 just check                # shellcheck, shfmt and justfile format
 just test                 # fast tests of scripts/lib.sh (bats, fake `defaults`)
+just test-ci              # run the GitHub Actions workflow locally (act, on this Mac)
 just test-vm              # provision a throwaway macOS VM (tests/vm.sh)
 ```
 

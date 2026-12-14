@@ -65,3 +65,7 @@ test:
 # Provision a throwaway macOS VM from this working tree (--keep to leave it running)
 test-vm *args:
     tests/vm.sh {{ args }}
+
+# Run the GitHub Actions workflow locally with act; macos-latest jobs run on this Mac, not in a container
+test-ci:
+    act push -P macos-latest=-self-hosted --env HOMEBREW_NO_INSTALL_UPGRADE=1 --env HOMEBREW_NO_AUTO_UPDATE=1
