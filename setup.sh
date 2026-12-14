@@ -4,12 +4,13 @@
 #
 # Gets a fresh Mac to the point where `just` can run the justfile, then runs
 # `just provision`. With no arguments: full bootstrap (Command Line Tools,
-# clone/update ~/whothis, provision, fresh shell). Afterwards, use `just`.
+# clone/update ~/code/indoorhill/whothis, provision, fresh shell).
+# Afterwards, use `just`.
 
 set -e
 
 REPO_URL="https://github.com/indoorhill/whothis.git"
-INSTALL_DIR="${HOME}/whothis"
+INSTALL_DIR="${HOME}/code/indoorhill/whothis"
 
 UNAME=$(uname -s)
 if [ "$UNAME" != "Darwin" ]; then
@@ -130,8 +131,9 @@ usage() {
     cat <<'EOF'
 Usage: setup.sh [--git-hooks=yes|no] [command]
 
-  (no command)   full bootstrap: Command Line Tools, clone/update ~/whothis,
-                 then provision from the fresh checkout and start a new shell
+  (no command)   full bootstrap: Command Line Tools, clone/update
+                 ~/code/indoorhill/whothis, then provision from the fresh
+                 checkout and start a new shell
   provision      Homebrew + just, then `just provision` (no clone/update)
 
 Options:
@@ -139,7 +141,8 @@ Options:
   --git-hooks=no   don't enable it, and don't ask again
                    (default: show the hook and ask, if there's a terminal)
 
-After bootstrapping, run `just` in ~/whothis to list the individual steps.
+After bootstrapping, run `just` in ~/code/indoorhill/whothis to list the
+individual steps.
 
 Environment:
   WHOTHIS_FORCE=1        hard-reset an existing clone to origin/main

@@ -14,15 +14,15 @@ Run this single command on a fresh Mac:
 Or clone and run manually:
 
 ```bash
-git clone https://github.com/indoorhill/whothis.git ~/whothis
-cd ~/whothis
+git clone https://github.com/indoorhill/whothis.git ~/code/indoorhill/whothis
+cd ~/code/indoorhill/whothis
 ./setup.sh
 ```
 
 The setup script will:
 1. Ensure a working Xcode Command Line Tools toolchain (installs it if missing,
    and repairs the case where `xcode-select` points at a broken developer dir)
-2. Clone the repository to `~/whothis`
+2. Clone the repository to `~/code/indoorhill/whothis`
 3. Install Homebrew (prompts for your password interactively) and
    [just](https://github.com/casey/just)
 4. Run `just provision`, which installs packages and apps, symlinks dotfiles
@@ -115,8 +115,8 @@ in `~/.cache`; `~/data` holds what you chose to keep.
 ./setup.sh provision      # Homebrew + just, then `just provision` (no clone/update)
 ```
 
-After that, run steps individually with `just` from `~/whothis`. Every step is
-safe to re-run.
+After that, run steps individually with `just` from
+`~/code/indoorhill/whothis`. Every step is safe to re-run.
 
 ```bash
 just                      # list recipes

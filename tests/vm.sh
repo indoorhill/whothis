@@ -131,12 +131,12 @@ echo "==> Copying working tree"
 git -C "$ROOT" ls-files -z -co --exclude-standard \
     | while IFS= read -r -d '' f; do if [ -e "$ROOT/$f" ]; then printf '%s\0' "$f"; fi; done \
     | COPYFILE_DISABLE=1 tar -C "$ROOT" --no-xattrs --null -T - -czf - \
-    | guest 'mkdir -p ~/whothis && tar xzf - -C ~/whothis'
+    | guest 'mkdir -p ~/code/indoorhill/whothis && tar xzf - -C ~/code/indoorhill/whothis'
 
 failures=()
 
 echo "==> Provision (1st run) -> $LOGS/provision-1.log"
-if ! guest 'cd ~/whothis && ./setup.sh provision' </dev/null >"$LOGS/provision-1.log" 2>&1; then
+if ! guest 'cd ~/code/indoorhill/whothis && ./setup.sh provision' </dev/null >"$LOGS/provision-1.log" 2>&1; then
     tail -40 "$LOGS/provision-1.log"
     echo "FAIL: first provision failed (full log above)"
     exit 1
@@ -144,7 +144,7 @@ fi
 
 # Second run: every step prints "changed: ..." only when it changed something.
 echo "==> Provision (2nd run) -> $LOGS/provision-2.log"
-if guest 'cd ~/whothis && ./setup.sh provision' </dev/null >"$LOGS/provision-2.log" 2>&1; then
+if guest 'cd ~/code/indoorhill/whothis && ./setup.sh provision' </dev/null >"$LOGS/provision-2.log" 2>&1; then
     if grep -q '^changed:' "$LOGS/provision-2.log"; then
         echo "Not idempotent: 2nd run changed:"
         grep '^changed:' "$LOGS/provision-2.log" | sed 's/^/  /'
@@ -156,7 +156,7 @@ else
 fi
 
 echo "==> Verify -> $LOGS/verify.log"
-if ! guest 'zsh -lc "cd ~/whothis && just verify"' </dev/null >"$LOGS/verify.log" 2>&1; then
+if ! guest 'zsh -lc "cd ~/code/indoorhill/whothis && just verify"' </dev/null >"$LOGS/verify.log" 2>&1; then
     grep '^FAIL' "$LOGS/verify.log" | sed 's/^/  /' || tail -20 "$LOGS/verify.log"
     failures+=("verify")
 fi
