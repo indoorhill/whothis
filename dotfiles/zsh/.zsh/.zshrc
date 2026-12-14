@@ -70,6 +70,12 @@ bindkey -M viins '^R' history-incremental-search-backward
 bindkey -M vicmd '^R' history-incremental-search-backward
 export CLICOLOR=1
 
+# --- Code folders (scripts/home.sh) ---
+# `cd <repo>` works from anywhere. On a name clash my own repos win, then each
+# ~/code/<dir> in turn (organizations, oss, scratch), then ~/code itself.
+typeset -U cdpath
+cdpath=(~/code/indoorhill ~/code/*(N/) ~/code)
+
 # --- mise (Java, Node) ---
 # `activate` puts the selected JDK and Node on PATH and exports JAVA_HOME,
 # which most JVM build tools read instead of `which java`. It hooks the prompt

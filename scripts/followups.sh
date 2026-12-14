@@ -21,3 +21,9 @@ done <<'EOF'
 6502835663 Proton Pass for Safari
 1584519802 Vimlike
 EOF
+
+# No supported command-line setting.
+echo
+echo "Home folder layout (scripts/home.sh), set once by hand in each JetBrains IDE:"
+echo "  Settings > Appearance & Behavior > System Settings >"
+echo "  Default project directory: ~/code/scratch"

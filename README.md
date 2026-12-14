@@ -86,6 +86,26 @@ stow zsh   # Symlinks zsh config to ~
 stow vim   # Symlinks vim config to ~
 ```
 
+## Home Folder Layout
+
+Code and data each have one place, by what they are rather than which tool
+made them. `just home` creates the folders
+([`scripts/home.sh`](scripts/home.sh)):
+
+```
+~/code/indoorhill/<repo>     my own repos
+~/code/<org>/<repo>          an organization's repos; create by hand
+~/code/oss/<owner>/<repo>    everyone else's clones
+~/code/scratch/<name>        experiments; the IDEs' new-project default
+~/data/datasets/<name>/      datasets, each with a SOURCE.md (origin, licence, date)
+~/data/models/<name>/        model weights
+~/data/runs/<project>/       eval and training outputs
+```
+
+`cd <repo>` works from anywhere (zsh `cdpath`, set in `.zshrc`). `~/data` is
+excluded from Time Machine (it stays searchable in Spotlight). Library caches (Hugging Face and the like) stay
+in `~/.cache`; `~/data` holds what you chose to keep.
+
 ## Commands
 
 `setup.sh` only gets a fresh Mac to the point where `just` works:
@@ -103,6 +123,7 @@ just                      # list recipes
 just provision            # every step below, in order
 just packages             # brew bundle (Brewfile) + Docker CLI plugin config
 just dotfiles             # stow dotfiles into ~
+just home                 # ~/code and ~/data folders; ~/data out of Time Machine
 just toolchains           # Node, Rust, Java, Python
 just defaults             # macOS defaults, Safari autofill, Caps Lock -> Escape
 just login-items          # apps launched at login
@@ -167,6 +188,8 @@ A few things can't be automated and need doing once after the first run:
   scripts* in Settings, and set the scripts location to `~/.local/bin` (already
   on `PATH` via `.zprofile`). IDEs are then launchable from the terminal. The
   per-IDE launcher names are editable in each tool's settings.
+- **JetBrains default project directory**: in each IDE, Settings > Appearance
+  & Behavior > System Settings > *Default project directory*: `~/code/scratch`.
 
 ## Requirements
 

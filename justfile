@@ -14,7 +14,7 @@ default:
     @just --list --unsorted
 
 # Every step below, in order (what setup.sh runs)
-provision: packages dotfiles git-hooks toolchains defaults login-items hardening followups
+provision: packages dotfiles home git-hooks toolchains defaults login-items hardening followups
 
 # Homebrew formulae and casks from the Brewfile, plus Docker CLI plugin config
 packages:
@@ -23,6 +23,10 @@ packages:
 # Symlink every dotfiles/ package into ~ with GNU stow
 dotfiles:
     @scripts/dotfiles.sh
+
+# Home folder layout: ~/code and ~/data (scripts/home.sh), ~/data kept out of Time Machine
+home:
+    @scripts/home.sh
 
 # Offer to enable this repo's pre-commit hook (`just check test`); asks first
 git-hooks:
