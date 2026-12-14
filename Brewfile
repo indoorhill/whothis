@@ -4,6 +4,7 @@
 
 # ---- CLI tools ----
 brew "act"                      # github actions local testing
+brew "awscli"                   # aws (completion wired in .zshrc)
 brew "bats-core"                # shell test framework (`just test`)
 brew "colima"
 brew "coreutils"                # GNU tools, g-prefixed (gls, gdate, gtimeout)
@@ -13,6 +14,7 @@ brew "docker-compose"           # `docker compose` plugin
 brew "fnm"                      # node version manager (Node LTS: scripts/toolchains.sh)
 brew "gh"                       # github cli
 brew "git"
+brew "granted"                  # AWS role switching: `assume` (.zshenv)
 brew "just"                     # runs the justfile
 brew "libfido2"                 # FIDO2 security keys (YubiKey-backed ssh -sk keys)
 brew "lima"

@@ -127,7 +127,9 @@ just test-vm              # provision a throwaway macOS VM (tests/vm.sh)
 - `scripts/login-items.sh` - apps registered to launch at login
 - `scripts/followups.sh` - apps to print App Store links for (no `mas` install)
 - `dotfiles/` - every subdirectory is a stow package; add one and `just dotfiles` links it
-- `scripts/verify.sh` - what `just verify` checks; add new CLI tools here too
+- `scripts/verify.sh` - what `just verify` checks. Every command a Brewfile
+  formula ships is checked automatically; add checks here only for things
+  that aren't commands (plugins, toolchains)
 
 ## Manual Steps
 
