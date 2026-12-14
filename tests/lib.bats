@@ -55,7 +55,7 @@ writes() {
 @test "pref --current-host keeps a separate value from the global key" {
     lib pref com.example key integer 1
     run lib pref --current-host com.example key integer 1
-    [ "$output" = "changed: com.example key" ]
+    [ "$output" = "changed: com.example key (current host)" ]
     [ "$(writes | tail -1)" = "current com.example key -integer 1" ]
 }
 
@@ -126,4 +126,68 @@ writes() {
     [ "$status" -eq 1 ]
     run sh -c '. "$0"; changed x >/dev/null; has_changed' "$ROOT/scripts/lib.sh"
     [ "$status" -eq 0 ]
+}
+
+@test "pref fails when a write doesn't stick" {
+    FAKE_DEFAULTS_LOSE_WRITES=1 run lib pref com.example key integer 5
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"written, but reads back"* ]]
+    [[ "$output" != *changed:* ]]
+}
+
+# ---- ensure ----
+# The check|apply functions are in tests/fakes/ensure-cases.sh.
+
+run_ensure() { # run_ensure ENSURE_ARGS...
+    STATE="$BATS_TEST_TMPDIR/state" sh -c '. "$0"; . "$1"; shift; ensure "$@"' \
+        "$ROOT/scripts/lib.sh" "$ROOT/tests/fakes/ensure-cases.sh" "$@"
+}
+
+@test "ensure is silent when the check already passes" {
+    touch "$BATS_TEST_TMPDIR/state"
+    run run_ensure "the state" already_set
+    [ "$status" -eq 0 ]
+    [ "$output" = "" ]
+}
+
+@test "ensure applies, re-checks and reports a change" {
+    run run_ensure "the state" fixable
+    [ "$status" -eq 0 ]
+    [ "$output" = "changed: the state" ]
+    [ -f "$BATS_TEST_TMPDIR/state" ]
+}
+
+@test "ensure passes extra arguments to both check and apply" {
+    run run_ensure "state x" fixable x
+    [ "$output" = "changed: state x" ]
+    [ -f "$BATS_TEST_TMPDIR/state.x" ]
+}
+
+@test "ensure fails when applying fails" {
+    run run_ensure "the state" apply_fails
+    [ "$status" -eq 1 ]
+    [ "$output" = "error: the state: applying it failed" ]
+}
+
+@test "ensure fails when the check still fails after applying" {
+    run run_ensure "the state" no_effect
+    [ "$status" -eq 1 ]
+    [ "$output" = "error: the state: applied, but the check still fails" ]
+}
+
+@test "ensure --or-warn warns and carries on instead of failing" {
+    run run_ensure --or-warn "do it by hand" "the state" apply_fails
+    [ "$status" -eq 0 ]
+    [ "$output" = "warning: do it by hand" ]
+}
+
+@test "ensure --wait re-checks until a delayed change lands" {
+    run run_ensure --wait 5 "the state" lands_later
+    [ "$status" -eq 0 ]
+    [ "$output" = "changed: the state" ]
+}
+
+@test "ensure without --wait doesn't wait for a delayed change" {
+    run run_ensure "the state" lands_later
+    [ "$status" -eq 1 ]
 }

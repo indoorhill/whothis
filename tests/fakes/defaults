@@ -37,9 +37,11 @@ case "$cmd" in
             boolean:true | boolean:YES) value=1 ;;
             boolean:false | boolean:NO) value=0 ;;
         esac
+        echo "$scope $domain $key -$type $3" >>"$FAKE_DEFAULTS_DIR/writes"
+        # FAKE_DEFAULTS_LOSE_WRITES=1: the write "succeeds" but doesn't stick.
+        [ -z "${FAKE_DEFAULTS_LOSE_WRITES:-}" ] || exit 0
         mkdir -p "${file%/*}"
         printf '%s\n%s\n' "$type" "$value" >"$file"
-        echo "$scope $domain $key -$type $3" >>"$FAKE_DEFAULTS_DIR/writes"
         ;;
     *)
         echo "fake defaults: unsupported command $cmd" >&2

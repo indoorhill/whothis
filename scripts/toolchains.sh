@@ -1,46 +1,63 @@
 #!/bin/sh
-# Language toolchains on top of the Homebrew-installed managers.
+# Language toolchains on top of the Homebrew-installed managers. Each check
+# asks the manager for its current state; like the Brewfile (--no-upgrade),
+# nothing here upgrades what's already installed.
 # shellcheck source=scripts/lib.sh
 . "$(dirname "$0")/lib.sh"
 
 # Java via mise: Temurin, plus Zulu for 8 (Temurin has no arm64 Java 8).
-# Every listed major is installed (mise
-# resolves the newest patch); the last becomes the global default, and
-# .tool-versions / mise.toml switch per directory.
+# Every listed major is installed (mise resolves the newest patch); the last
+# becomes the global default, and .tool-versions / mise.toml switch per
+# directory.
 JAVA_VERSIONS="zulu-8 temurin-11 temurin-17 temurin-21"
 
 # Python: latest CPython 3 via uv.
 PYTHON_VERSION="3"
 
 # ---- Node: latest LTS via fnm, set as the fnm default ----
-# fnm always prints "Installing Node ..." even when it's already installed
-# (followed by "warning: Version already installed"), so a real install is
-# only that first line WITHOUT the warning.
-out=$(fnm install --lts 2>&1)
-fnm default lts-latest
-case "$out" in
-    *"already installed"*) ;;
-    *"Installing Node"*) changed "node (fnm lts)" ;;
-esac
+node_lts() {
+    case "$1" in
+        check) fnm ls | grep lts-latest | grep -q default ;;
+        apply) fnm install --lts && fnm default lts-latest ;;
+    esac
+}
+ensure "node LTS (fnm default)" node_lts
 
 # ---- Rust: Homebrew's rustup ships no toolchain; install stable ----
-out=$(rustup default stable 2>&1)
-case "$out" in
-    *unchanged*) ;;
-    *) changed "rust stable" ;;
-esac
+rust_stable() {
+    case "$1" in
+        check) rustup toolchain list | grep -q '^stable-.*default' ;;
+        apply) rustup default stable ;;
+    esac
+}
+ensure "rust stable (default)" rust_stable
 
 # ---- Java via mise ----
-default=""
+java_installed() { # java_installed check|apply VERSION
+    case "$1" in
+        check) mise where "java@$2" ;;
+        apply) mise install --quiet "java@$2" ;;
+    esac
+}
+java_default() { # java_default check|apply VERSION
+    case "$1" in
+        check) [ "$(mise config get --global tools.java)" = "$2" ] ;;
+        apply) mise use --global --quiet "java@$2" >/dev/null ;;
+    esac
+}
+java_default_version=""
 for v in $JAVA_VERSIONS; do
-    mise where "java@$v" >/dev/null 2>&1 || changed "java@$v"
-    mise install --quiet "java@$v"
-    default=$v
+    ensure "java@$v" java_installed "$v"
+    java_default_version=$v
 done
-mise use --global --quiet "java@$default" >/dev/null
+ensure "java default: $java_default_version" java_default "$java_default_version"
 
 # ---- Python via uv ----
-out=$(uv python install "$PYTHON_VERSION" 2>&1)
-case "$out" in
-    *Installed*) changed "python $PYTHON_VERSION" ;;
-esac
+# --managed-python: a system python3 (e.g. the Command Line Tools') doesn't count.
+python_installed() { # python_installed check|apply VERSION
+    case "$1" in
+        check) uv python find --managed-python "$2" ;;
+        apply) uv python install "$2" ;;
+    esac
+}
+ensure "python $PYTHON_VERSION" python_installed "$PYTHON_VERSION"

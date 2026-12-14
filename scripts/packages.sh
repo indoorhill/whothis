@@ -5,10 +5,13 @@
 
 BREWFILE="$(dirname "$0")/../Brewfile"
 
-if ! brew bundle check --no-upgrade --file="$BREWFILE" >/dev/null 2>&1; then
-    brew bundle install --no-upgrade --file="$BREWFILE"
-    changed "Brewfile"
-fi
+brewfile() {
+    case "$1" in
+        check) brew bundle check --no-upgrade --file="$BREWFILE" ;;
+        apply) brew bundle install --no-upgrade --file="$BREWFILE" ;;
+    esac
+}
+ensure "Brewfile" brewfile
 
 # Homebrew's docker-buildx/docker-compose install to a dir the docker CLI
 # doesn't search by default; point it there without clobbering other keys

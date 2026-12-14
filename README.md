@@ -120,7 +120,10 @@ just test-vm              # provision a throwaway macOS VM (tests/vm.sh)
 - `scripts/toolchains.sh` - Java versions (all installed; the last becomes the
   mise global default) and Python versions
 - `scripts/defaults.sh` - macOS `defaults` entries, one
-  `pref DOMAIN KEY TYPE VALUE` line each
+  `pref DOMAIN KEY TYPE VALUE` line each. Anything that isn't a plain
+  `defaults` key gets a small `check|apply` function run through
+  `ensure NAME FUNCTION` (see `scripts/lib.sh`), which reports, verifies and
+  stays idempotent for you
 - `scripts/login-items.sh` - apps registered to launch at login
 - `scripts/followups.sh` - apps to print App Store links for (no `mas` install)
 - `dotfiles/` - every subdirectory is a stow package; add one and `just dotfiles` links it

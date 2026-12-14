@@ -9,21 +9,22 @@ sudo -v
 FW=/usr/libexec/ApplicationFirewall/socketfilterfw
 
 # ---- Firewall ----
-if sudo "$FW" --getglobalstate | grep -q disabled; then
-    sudo "$FW" --setglobalstate on >/dev/null
-    changed "application firewall"
-fi
+# firewall check|apply GET SET VALUE BAD: GET's output must not contain BAD;
+# `SET VALUE` fixes it. Looking for the bad state (e.g. "disabled") rather
+# than the good one leaves a stricter setting (block all incoming) alone.
+firewall() {
+    case "$1" in
+        check) ! sudo "$FW" "$2" | grep -q "$5" ;;
+        apply) sudo "$FW" "$3" "$4" >/dev/null ;;
+    esac
+}
+ensure "application firewall" firewall --getglobalstate --setglobalstate on disabled
 # Stealth mode: don't answer pings/scans.
-if sudo "$FW" --getstealthmode | grep -q disabled; then
-    sudo "$FW" --setstealthmode on >/dev/null
-    changed "firewall stealth mode"
-fi
+ensure "firewall stealth mode" firewall --getstealthmode --setstealthmode on disabled
 # Downloaded signed apps must ask before accepting incoming connections;
 # Apple's built-in signed software stays allowed.
-if sudo "$FW" --getallowsigned | grep -q 'downloaded signed software ENABLED'; then
-    sudo "$FW" --setallowsignedapp off >/dev/null
-    changed "firewall: no auto-allow for downloaded signed apps"
-fi
+ensure "firewall: no auto-allow for downloaded signed apps" \
+    firewall --getallowsigned --setallowsignedapp off "downloaded signed software ENABLED"
 
 # ---- Gatekeeper and SIP ----
 # Both are on by default; only warn if something turned them off (SIP can
@@ -59,44 +60,34 @@ pref --current-host com.apple.coreservices.useractivityd ActivityReceivingAllowe
 
 # ---- Network ----
 # Cloudflare DNS for Wi-Fi (replaces the DNS servers DHCP hands out).
+wifi_dns() {
+    case "$1" in
+        check) [ "$(networksetup -getdnsservers Wi-Fi | tr '\n' ' ')" = "1.1.1.1 1.0.0.1 " ] ;;
+        apply) sudo networksetup -setdnsservers Wi-Fi 1.1.1.1 1.0.0.1 ;;
+    esac
+}
 if networksetup -listallnetworkservices | grep -qx 'Wi-Fi'; then
-    if [ "$(networksetup -getdnsservers Wi-Fi | tr '\n' ' ')" != "1.1.1.1 1.0.0.1 " ]; then
-        sudo networksetup -setdnsservers Wi-Fi 1.1.1.1 1.0.0.1
-        changed "Wi-Fi DNS: Cloudflare"
-    fi
+    ensure "Wi-Fi DNS: Cloudflare" wifi_dns
 fi
 # No Wake for network access (Power Nap stays on).
-if pmset -g custom | awk '$1 == "womp" && $2 != 0 { found = 1 } END { exit !found }'; then
-    sudo pmset -a womp 0
-    changed "wake for network access off"
-fi
-
-# zsh's compinit refuses (or warns about) completion dirs that are
-# group/world-writable ("insecure directories"). Homebrew leaves
-# <prefix>/share group-writable by admin on some setups (seen on the Intel
-# machine under /usr/local), which taints the fpath dirs that .zshrc adds.
-# Tighten just the completion-related paths.
-share="$(brew --prefix)/share"
-loose=$(
-    find "$share" -maxdepth 0 -type d \( -perm -g+w -o -perm -o+w \) 2>/dev/null
-    find "$share/zsh" "$share/zsh-completions" \( -perm -g+w -o -perm -o+w \) 2>/dev/null
-) || true
-if [ -n "$loose" ]; then
-    printf '%s\n' "$loose" | tr '\n' '\0' | sudo xargs -0 chmod g-w,o-w
-    changed "zsh completion dir permissions"
-fi
+no_wake_for_network() {
+    case "$1" in
+        check) ! pmset -g custom | awk '$1 == "womp" && $2 != 0 { found = 1 } END { exit !found }' ;;
+        apply) sudo pmset -a womp 0 ;;
+    esac
+}
+ensure "wake for network access off" no_wake_for_network
 
 # ---- Remote Login (inbound SSH) ----
 # Toggling it via systemsetup often needs Full Disk Access for the terminal.
-if sudo systemsetup -getremotelogin 2>/dev/null | grep -q On; then
-    if sudo systemsetup -f -setremotelogin off >/dev/null 2>&1; then
-        changed "remote login off"
-    else
-        warn "Could not disable Remote Login automatically (usually needs Full Disk" \
-            "Access for your terminal). Turn it off in System Settings > General >" \
-            "Sharing > Remote Login, or grant FDA and re-run \`just hardening\`."
-    fi
-fi
+remote_login_off() {
+    case "$1" in
+        check) ! sudo systemsetup -getremotelogin 2>/dev/null | grep -q On ;;
+        apply) sudo systemsetup -f -setremotelogin off >/dev/null 2>&1 ;;
+    esac
+}
+ensure --or-warn "Could not disable Remote Login automatically (usually needs Full Disk Access for your terminal). Turn it off in System Settings > General > Sharing > Remote Login, or grant FDA and re-run \`just hardening\`." \
+    "remote login off" remote_login_off
 
 # ---- FileVault ----
 # Not auto-enabled: it generates a recovery key you must save.
@@ -123,10 +114,13 @@ esac
 # ---- Software updates ----
 # softwareupdated doesn't read an AutomaticCheckEnabled key; the schedule is
 # only settable through the CLI.
-if ! softwareupdate --schedule | grep -q 'turned on'; then
-    sudo softwareupdate --schedule on >/dev/null
-    changed "automatic update checks"
-fi
+update_schedule() {
+    case "$1" in
+        check) softwareupdate --schedule | grep -q 'turned on' ;;
+        apply) sudo softwareupdate --schedule on >/dev/null ;;
+    esac
+}
+ensure "automatic update checks" update_schedule
 # Download + install security responses, system data files and Background
 # Security Improvements (SplatEnabled, 26.1+) automatically. Full macOS
 # upgrades (AutomaticallyInstallMacOSUpdates) are left to you.
@@ -140,11 +134,14 @@ pref --sudo /Library/Preferences/com.apple.commerce AutoUpdate boolean true     
 # "Use Touch ID to unlock your Mac" also lets macOS's own password dialogs
 # (System Settings changes, installers) accept a fingerprint. Only on Macs with
 # Touch ID; enrolling a finger stays manual (System Settings > Touch ID & Password).
+touch_id_unlock() {
+    case "$1" in
+        check) bioutil -r | grep -q 'Biometrics for unlock: 1' ;;
+        apply) bioutil -w -u 1 >/dev/null ;;
+    esac
+}
 if bioutil -r -s 2>/dev/null | grep -q 'Biometrics functionality: 1'; then
-    if ! bioutil -r 2>/dev/null | grep -q 'Biometrics for unlock: 1'; then
-        bioutil -w -u 1 >/dev/null
-        changed "Touch ID for unlock and password dialogs"
-    fi
+    ensure "Touch ID for unlock and password dialogs" touch_id_unlock
     if bioutil -c 2>/dev/null | grep -q ' 0 biometric template'; then
         warn "No fingerprint enrolled: add one in System Settings > Touch ID & Password."
     fi
