@@ -59,7 +59,7 @@ whothis/
 ├── Brewfile                 # Homebrew formulae and casks
 ├── justfile                 # Provisioning steps (`just` lists them)
 ├── scripts/                 # The steps the justfile runs
-├── tests/vm.sh              # Provision + check a throwaway macOS VM
+├── tests/                   # lib.bats (fast, fakes) and vm.sh (throwaway macOS VM)
 ├── dotfiles/                # Stow-managed configuration files
 │   ├── cache/               # dumping ground for various programs' temp files
 │   ├── claude/              # Claude Code settings
@@ -109,7 +109,8 @@ just login-items          # apps launched at login
 just hardening            # firewall, Remote Login, updates, Touch ID for sudo
 just followups            # print the manual steps
 just verify               # everything installed and on PATH in a login shell
-just check                # shellcheck + justfile format
+just check                # shellcheck, shfmt and justfile format
+just test                 # fast tests of scripts/lib.sh (bats, fake `defaults`)
 just test-vm              # provision a throwaway macOS VM (tests/vm.sh)
 ```
 

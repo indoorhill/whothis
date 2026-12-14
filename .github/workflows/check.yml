@@ -1,0 +1,16 @@
+# Same checks as the pre-commit hook (`just check test`), on every push and PR.
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: brew install just shellcheck shfmt bats-core
+      - name: just check test
+        run: just check test

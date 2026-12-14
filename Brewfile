@@ -4,6 +4,7 @@
 
 # ---- CLI tools ----
 brew "act"                      # github actions local testing
+brew "bats-core"                # shell test framework (`just test`)
 brew "colima"
 brew "coreutils"                # GNU tools, g-prefixed (gls, gdate, gtimeout)
 brew "docker"
@@ -21,6 +22,7 @@ brew "proton-pass-cli"
 brew "ripgrep"                  # fast, gitignore-aware code search (rg)
 brew "rustup"                   # toolchains live in ~/.rustup; stable set by scripts/toolchains.sh
 brew "shellcheck"               # shell linter (used by `just check`)
+brew "shfmt"                    # shell formatter (used by `just check`; style in .editorconfig)
 brew "starship"
 brew "stow"                     # dotfiles
 brew "tealdeer"                 # tldr

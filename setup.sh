@@ -128,11 +128,16 @@ provision() {
 
 usage() {
     cat <<'EOF'
-Usage: setup.sh [command]
+Usage: setup.sh [--git-hooks=yes|no] [command]
 
   (no command)   full bootstrap: Command Line Tools, clone/update ~/whothis,
                  then provision from the fresh checkout and start a new shell
   provision      Homebrew + just, then `just provision` (no clone/update)
+
+Options:
+  --git-hooks=yes  enable this repo's pre-commit hook without asking
+  --git-hooks=no   don't enable it, and don't ask again
+                   (default: show the hook and ask, if there's a terminal)
 
 After bootstrapping, run `just` in ~/whothis to list the individual steps.
 
@@ -140,6 +145,22 @@ Environment:
   WHOTHIS_FORCE=1        hard-reset an existing clone to origin/main
 EOF
 }
+
+# Options come before the command. Exported, so the re-run of the fresh
+# checkout's setup.sh and the justfile's steps see them too.
+while :; do
+    case "${1:-}" in
+        --git-hooks=yes | --git-hooks=no)
+            export WHOTHIS_GIT_HOOKS="${1#--git-hooks=}"
+            shift
+            ;;
+        --git-hooks=*)
+            echo "error: --git-hooks takes yes or no"
+            exit 1
+            ;;
+        *) break ;;
+    esac
+done
 
 CMD="${1:-bootstrap}"
 

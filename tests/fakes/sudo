@@ -1,0 +1,4 @@
+#!/bin/bash
+# Fake `sudo` for tests/lib.bats: logs the command, then runs it unprivileged.
+echo "$*" >>"$FAKE_DEFAULTS_DIR/sudo"
+exec "$@"

@@ -29,8 +29,8 @@ else
     failed="$failed Brewfile"
 fi
 
-for b in act cargo colima docker fido2-token fnm gh git gls just limactl mise \
-    mvn node pass-cli rg shellcheck starship stow tldr uv vim watch witr xcodes; do
+for b in act bats cargo colima docker fido2-token fnm gh git gls just limactl mise \
+    mvn node pass-cli rg shellcheck shfmt starship stow tldr uv vim watch witr xcodes; do
     bin "$b"
 done
 check docker-buildx 'docker buildx version'

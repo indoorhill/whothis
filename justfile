@@ -14,7 +14,7 @@ default:
     @just --list --unsorted
 
 # Every step below, in order (what setup.sh runs)
-provision: packages dotfiles toolchains defaults login-items hardening followups
+provision: packages dotfiles git-hooks toolchains defaults login-items hardening followups
 
 # Homebrew formulae and casks from the Brewfile, plus Docker CLI plugin config
 packages:
@@ -23,6 +23,10 @@ packages:
 # Symlink every dotfiles/ package into ~ with GNU stow
 dotfiles:
     @scripts/dotfiles.sh
+
+# Offer to enable this repo's pre-commit hook (`just check test`); asks first
+git-hooks:
+    @scripts/git-hooks.sh
 
 # Node (fnm), Rust (rustup), Java (mise) and Python (uv)
 toolchains:
@@ -48,10 +52,15 @@ followups:
 verify:
     @scripts/verify.sh
 
-# Lint the shell scripts and the justfile
+# Lint and format-check the shell scripts and the justfile
 check:
-    shellcheck setup.sh tests/vm.sh scripts/*.sh
+    shellcheck setup.sh tests/vm.sh scripts/*.sh tests/*.bats tests/fakes/* .githooks/*
+    shfmt --diff setup.sh tests/vm.sh scripts/*.sh tests/*.bats tests/fakes/* .githooks/*
     just --fmt --check
+
+# Fast tests of the shared helpers in scripts/lib.sh (fake `defaults`/`sudo`)
+test:
+    bats tests/
 
 # Provision a throwaway macOS VM from this working tree (--keep to leave it running)
 test-vm *args:

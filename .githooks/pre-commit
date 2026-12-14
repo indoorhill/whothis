@@ -1,0 +1,6 @@
+#!/bin/sh
+# Lint, format-check and unit-test before every commit (`just check test`).
+# Enabled per clone by scripts/git-hooks.sh; skip once with `git commit --no-verify`.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+exec just check test
