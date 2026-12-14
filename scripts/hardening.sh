@@ -43,6 +43,9 @@ pref --sudo /Library/Preferences/com.apple.mDNSResponder NoMulticastAdvertisemen
 pref --sudo /Library/Preferences/com.apple.loginwindow showInputMenu boolean true               # input menu on the login window
 pref --sudo /Library/Preferences/com.apple.loginwindow AdminHostInfo string HostName            # click the login-window clock for host info
 # Stop submitting diagnostics and usage data to Apple, and crash data to app developers.
+# An opt-out only sticks with the consent version macOS expects (18 as of macOS
+# 27); without it, the analytics daemons delete AutoSubmit to ask again.
+pref --sudo "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory" AutoSubmitVersion integer 18
 pref --sudo "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory" AutoSubmit boolean false
 pref --sudo "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory" ThirdPartyDataSubmit boolean false
 
