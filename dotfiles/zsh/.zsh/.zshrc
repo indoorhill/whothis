@@ -70,18 +70,11 @@ bindkey -M viins '^R' history-incremental-search-backward
 bindkey -M vicmd '^R' history-incremental-search-backward
 export CLICOLOR=1
 
-# --- Node (fnm) ---
-# Fast Node Manager: sets PATH for the default Node and auto-switches when a
-# directory has a .nvmrc/.node-version file.
-if command -v fnm &>/dev/null; then
-    eval "$(fnm env --use-on-cd)"
-fi
-
-# --- mise (Java) ---
-# `activate` puts the selected JDK on PATH and exports JAVA_HOME, which most
-# JVM build tools read instead of `which java`. It hooks the prompt so both
-# re-resolve on every cd, giving the per-directory switching .tool-versions
-# and mise.toml describe.
+# --- mise (Java, Node) ---
+# `activate` puts the selected JDK and Node on PATH and exports JAVA_HOME,
+# which most JVM build tools read instead of `which java`. It hooks the prompt
+# so both re-resolve on every cd, giving the per-directory switching
+# .tool-versions, mise.toml and .nvmrc/.node-version describe.
 if command -v mise &>/dev/null; then
     eval "$(mise activate zsh)"
 fi

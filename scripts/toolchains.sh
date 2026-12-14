@@ -14,14 +14,24 @@ JAVA_VERSIONS="zulu-8 temurin-11 temurin-17 temurin-21"
 # Python: latest CPython 3 via uv.
 PYTHON_VERSION="3"
 
-# ---- Node: latest LTS via fnm, set as the fnm default ----
+# ---- Node: an LTS release via mise, as the global default ----
+# Checks the config and that some Node is installed, not that it's the newest
+# LTS: a new LTS release shouldn't count as drift.
 node_lts() {
     case "$1" in
-        check) fnm ls | grep lts-latest | grep -q default ;;
-        apply) fnm install --lts && fnm default lts-latest ;;
+        check) [ "$(mise config get --global tools.node)" = lts ] && [ -n "$(mise ls --installed node)" ] ;;
+        apply) mise use --global --quiet node@lts >/dev/null ;;
     esac
 }
-ensure "node LTS (fnm default)" node_lts
+ensure "node LTS (mise global default)" node_lts
+# Honour .nvmrc / .node-version files, which mise ignores by default.
+node_version_files() {
+    case "$1" in
+        check) mise settings get idiomatic_version_file_enable_tools | grep -q '"node"' ;;
+        apply) mise settings add idiomatic_version_file_enable_tools node ;;
+    esac
+}
+ensure "mise reads .nvmrc / .node-version" node_version_files
 
 # ---- Rust: Homebrew's rustup ships no toolchain; install stable ----
 rust_stable() {

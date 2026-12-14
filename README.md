@@ -38,7 +38,7 @@ duplicated here because the list used to drift:
 
 - [`Brewfile`](Brewfile): CLI tools and GUI apps (casks), installed with
   `brew bundle`.
-- [`scripts/toolchains.sh`](scripts/toolchains.sh): Node LTS (fnm), Rust
+- [`scripts/toolchains.sh`](scripts/toolchains.sh): Node LTS (mise), Rust
   stable (rustup), Java 8/11/17/21 (mise, 21 as default) and Python 3 (uv).
 - [`scripts/followups.sh`](scripts/followups.sh): apps with no distribution
   outside the App Store (Keynote, Numbers, Pages, and several Safari

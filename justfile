@@ -28,7 +28,7 @@ dotfiles:
 git-hooks:
     @scripts/git-hooks.sh
 
-# Node (fnm), Rust (rustup), Java (mise) and Python (uv)
+# Node and Java (mise), Rust (rustup) and Python (uv)
 toolchains:
     @scripts/toolchains.sh
 
