@@ -77,18 +77,28 @@ ensure_clt() {
 
 clone_or_update() {
     # Default is a non-destructive fast-forward. Set WHOTHIS_FORCE=1 to discard
-    # local changes (including untracked files) and hard-reset to upstream.
+    # local commits and changes (including untracked files) and hard-reset to
+    # upstream.
     if [ -d "$INSTALL_DIR" ]; then
+        # Only main is updated: on any other branch a fast-forward to
+        # origin/main fails, and WHOTHIS_FORCE would move that branch there.
+        branch="$(git -C "$INSTALL_DIR" symbolic-ref --short -q HEAD || true)"
+        if [ "$branch" != main ]; then
+            echo "error: $INSTALL_DIR is on ${branch:-a detached commit}, not main, so it won't be updated."
+            echo "To provision that checkout as it is, run: $INSTALL_DIR/setup.sh provision"
+            exit 1
+        fi
         git -C "$INSTALL_DIR" fetch origin
         if [ "${WHOTHIS_FORCE:-0}" = "1" ]; then
-            echo "WHOTHIS_FORCE=1: discarding local changes and resetting to origin/main..."
+            echo "WHOTHIS_FORCE=1: discarding local commits and changes, resetting to origin/main..."
             git -C "$INSTALL_DIR" reset --hard origin/main
             git -C "$INSTALL_DIR" clean -fd
         else
             echo "Updating (fast-forward only)..."
             if ! git -C "$INSTALL_DIR" merge --ff-only origin/main; then
-                echo "error: local changes block a fast-forward update."
-                echo "Commit or stash them, or re-run with WHOTHIS_FORCE=1 to discard local changes."
+                echo "error: local commits or uncommitted changes block a fast-forward update."
+                echo "Push or rebase the commits and commit or stash the changes, or re-run with"
+                echo "WHOTHIS_FORCE=1 to discard them all (untracked files included)."
                 exit 1
             fi
         fi
@@ -145,7 +155,8 @@ After bootstrapping, run `just` in ~/code/indoorhill/whothis to list the
 individual steps.
 
 Environment:
-  WHOTHIS_FORCE=1        hard-reset an existing clone to origin/main
+  WHOTHIS_FORCE=1        hard-reset an existing clone on main to origin/main,
+                         discarding local commits, changes and untracked files
 EOF
 }
 

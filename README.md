@@ -29,7 +29,9 @@ The setup script will:
    with GNU stow, provisions language toolchains, applies macOS defaults, and
    hardens security settings
 
-Pass `WHOTHIS_FORCE=1` (env) to hard-reset an existing clone to `origin/main`.
+Pass `WHOTHIS_FORCE=1` (env) to hard-reset an existing clone on `main` to
+`origin/main`; this discards local commits, changes and untracked files. A
+clone on another branch is never updated: run `./setup.sh provision` in it.
 
 ## What Gets Installed
 
