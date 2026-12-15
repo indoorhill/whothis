@@ -9,22 +9,23 @@ sudo -v
 FW=/usr/libexec/ApplicationFirewall/socketfilterfw
 
 # ---- Firewall ----
-# firewall check|apply GET SET VALUE BAD: GET's output must not contain BAD;
-# `SET VALUE` fixes it. Looking for the bad state (e.g. "disabled") rather
-# than the good one leaves a stricter setting (block all incoming) alone.
+# firewall check|apply GET SET VALUE GOOD: GET's output must match GOOD (an
+# extended regex); `SET VALUE` fixes it. Matching the good state, not the
+# bad one, means a failed query or reworded output counts as "not set".
 firewall() {
     case "$1" in
-        check) ! sudo "$FW" "$2" | grep -q "$5" ;;
+        check) sudo "$FW" "$2" | grep -Eq "$5" ;;
         apply) sudo "$FW" "$3" "$4" >/dev/null ;;
     esac
 }
-ensure "application firewall" firewall --getglobalstate --setglobalstate on disabled
+# State 1 is on; 2 is the stricter "block all incoming", which is left alone.
+ensure "application firewall" firewall --getglobalstate --setglobalstate on 'State = [12]'
 # Stealth mode: don't answer pings/scans.
-ensure "firewall stealth mode" firewall --getstealthmode --setstealthmode on disabled
+ensure "firewall stealth mode" firewall --getstealthmode --setstealthmode on '[Ss]tealth mode (is )?(on|enabled)'
 # Downloaded signed apps must ask before accepting incoming connections;
 # Apple's built-in signed software stays allowed.
 ensure "firewall: no auto-allow for downloaded signed apps" \
-    firewall --getallowsigned --setallowsignedapp off "downloaded signed software ENABLED"
+    firewall --getallowsigned --setallowsignedapp off 'downloaded signed software DISABLED'
 
 # ---- Gatekeeper and SIP ----
 # Both are on by default; only warn if something turned them off (SIP can
@@ -72,10 +73,14 @@ wifi_dns() {
 if networksetup -listallnetworkservices | grep -qx 'Wi-Fi'; then
     ensure "Wi-Fi DNS: Cloudflare" wifi_dns
 fi
-# No Wake for network access (Power Nap stays on).
+# No Wake for network access (Power Nap stays on). Macs without the setting
+# (no "womp" line) pass; a pmset that fails or prints nothing doesn't.
 no_wake_for_network() {
     case "$1" in
-        check) ! pmset -g custom | awk '$1 == "womp" && $2 != 0 { found = 1 } END { exit !found }' ;;
+        check)
+            pm=$(pmset -g custom) && [ -n "$pm" ] \
+                && ! printf '%s\n' "$pm" | awk '$1 == "womp" && $2 != 0 { on = 1 } END { exit !on }'
+            ;;
         apply) sudo pmset -a womp 0 ;;
     esac
 }
@@ -85,7 +90,7 @@ ensure "wake for network access off" no_wake_for_network
 # Toggling it via systemsetup often needs Full Disk Access for the terminal.
 remote_login_off() {
     case "$1" in
-        check) ! sudo systemsetup -getremotelogin 2>/dev/null | grep -q On ;;
+        check) sudo systemsetup -getremotelogin 2>/dev/null | grep -q 'Remote Login: Off' ;;
         apply) sudo systemsetup -f -setremotelogin off >/dev/null 2>&1 ;;
     esac
 }
