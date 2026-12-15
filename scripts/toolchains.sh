@@ -14,12 +14,12 @@ JAVA_VERSIONS="zulu-8 temurin-11 temurin-17 temurin-21"
 # Python: latest CPython 3 via uv.
 PYTHON_VERSION="3"
 
-# ---- Node: an LTS release via mise, as the global default ----
-# Checks the config and that some Node is installed, not that it's the newest
-# LTS: a new LTS release shouldn't count as drift.
+# ---- Node: the current LTS via mise, as the global default ----
+# `mise where` accepts any installed release of the LTS line, so a new patch
+# release isn't drift; a new LTS line is, because the config asks for "lts".
 node_lts() {
     case "$1" in
-        check) [ "$(mise config get --global tools.node)" = lts ] && [ -n "$(mise ls --installed node)" ] ;;
+        check) [ "$(mise config get --global tools.node)" = lts ] && mise where node@lts ;;
         apply) mise use --global --quiet node@lts >/dev/null ;;
     esac
 }
