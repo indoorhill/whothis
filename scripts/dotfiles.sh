@@ -12,12 +12,53 @@ for dir in "$DOTFILES"/*/; do
     set -- "$@" "${dir##*/}"
 done
 
-if ! out=$(stow -v --no-folding --override='.*' -d "$DOTFILES" -t "$HOME" "$@" 2>&1); then
-    echo "$out" >&2
-    exit 1
-fi
-if printf '%s\n' "$out" | grep 'LINK:'; then
+# A checkout that moved, or an older clone elsewhere, leaves links stow
+# doesn't own and refuses to replace. Remove a link only when it points at
+# this same file under another dotfiles/ directory; anything else in the way
+# is left for stow to report.
+real_dir() { (cd "$1" 2>/dev/null && pwd -P); }
+for pkg in "$@"; do
+    files=$(cd "$DOTFILES/$pkg" && find . -type f)
+    while IFS= read -r rel; do
+        rel=${rel#./}
+        link="$HOME/$rel"
+        [ -L "$link" ] || continue
+        target=$(readlink "$link")
+        case "$target" in
+            /*"/dotfiles/$pkg/$rel") target_dir=$(dirname "$target") ;;
+            *"dotfiles/$pkg/$rel") target_dir="$(dirname "$link")/$(dirname "$target")" ;;
+            *) continue ;;
+        esac
+        if [ "$(real_dir "$target_dir")" != "$(real_dir "$(dirname "$DOTFILES/$pkg/$rel")")" ]; then
+            rm "$link"
+            changed "removed $link (linked to another checkout: $target)"
+        fi
+    done <<EOF
+$files
+EOF
+done
+
+# One package at a time, so a conflict in one doesn't block the others (stow
+# aborts everything it was asked to do on any conflict). Finder's .DS_Store
+# files are never linked.
+linked=""
+failed=""
+for pkg in "$@"; do
+    if out=$(stow -v --no-folding --override='.*' --ignore='\.DS_Store' -d "$DOTFILES" -t "$HOME" "$pkg" 2>&1); then
+        if printf '%s\n' "$out" | grep 'LINK:'; then
+            linked=1
+        fi
+    else
+        echo "$out" >&2
+        failed="$failed $pkg"
+    fi
+done
+if [ -n "$linked" ]; then
     changed "dotfiles"
+fi
+if [ -n "$failed" ]; then
+    echo "error: not linked:$failed. Each file named above exists in ~ as a real file, and stow never overwrites one. Compare it with the copy under dotfiles/, keep one (move yours into the repo, or delete it), then re-run \`just dotfiles\`." >&2
+    exit 1
 fi
 
 # Per-machine host configs (ephemeral lab hosts, local key/agent bindings)
