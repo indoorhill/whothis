@@ -19,7 +19,10 @@ ensure "Brewfile" brewfile
 # Line Tools, which setup.sh guarantees.
 mkdir -p "$HOME/.docker"
 chmod 700 "$HOME/.docker"
-/usr/bin/python3 - "$HOME/.docker/config.json" "$(brew --prefix)/lib/docker/cli-plugins" <<'EOF' | write_file "$HOME/.docker/config.json" 0600
+# Built into a variable first: piped straight into write_file, a failed merge
+# (e.g. a config.json that isn't valid JSON) would install an empty file.
+config=$(
+    /usr/bin/python3 - "$HOME/.docker/config.json" "$(brew --prefix)/lib/docker/cli-plugins" <<'EOF'
 import json, sys
 path, plugins = sys.argv[1:]
 try:
@@ -27,6 +30,12 @@ try:
         config = json.load(f)
 except FileNotFoundError:
     config = {}
+except json.JSONDecodeError as e:
+    sys.exit(f"error: {path} is not valid JSON ({e}); fix or remove it, then re-run `just packages`")
 config["cliPluginsExtraDirs"] = [plugins]
 print(json.dumps(config, indent=4, sort_keys=True))
+EOF
+)
+write_file "$HOME/.docker/config.json" 0600 <<EOF
+$config
 EOF
