@@ -17,8 +17,7 @@ brew "granted"                  # AWS role switching: `assume` (.zshenv)
 brew "just"                     # runs the justfile
 brew "libfido2"                 # FIDO2 security keys (YubiKey-backed ssh -sk keys)
 brew "lima"
-brew "maven"                    # Java build tool (JDKs come from mise)
-brew "mise"                     # Java and Node toolchains (scripts/toolchains.sh)
+brew "mise"                     # Java, Node and Maven (scripts/toolchains.sh)
 brew "proton-pass-cli"
 brew "ripgrep"                  # fast, gitignore-aware code search (rg)
 brew "rustup"                   # toolchains live in ~/.rustup; stable set by scripts/toolchains.sh

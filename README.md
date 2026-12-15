@@ -41,7 +41,8 @@ duplicated here because the list used to drift:
 - [`Brewfile`](Brewfile): CLI tools and GUI apps (casks), installed with
   `brew bundle`.
 - [`scripts/toolchains.sh`](scripts/toolchains.sh): Node LTS (mise), Rust
-  stable (rustup), Java 8/11/17/21 (mise, 21 as default) and Python 3 (uv).
+  stable (rustup), Java 8/11/17/21 and Maven (mise, Java 21 as default) and
+  Python 3 (uv).
 - [`scripts/followups.sh`](scripts/followups.sh): apps with no distribution
   outside the App Store (Keynote, Numbers, Pages, and several Safari
   extensions, which Apple requires to ship via the App Store). We stopped using
@@ -126,7 +127,7 @@ just provision            # every step below, in order
 just packages             # brew bundle (Brewfile) + Docker CLI plugin config
 just dotfiles             # stow dotfiles into ~
 just home                 # ~/code and ~/data folders; ~/data out of Time Machine
-just toolchains           # Node, Rust, Java, Python
+just toolchains           # Node, Rust, Java, Maven, Python
 just defaults             # macOS defaults, Safari autofill, Caps Lock -> Escape
 just login-items          # apps launched at login
 just hardening            # firewall, Remote Login, updates, Touch ID for sudo

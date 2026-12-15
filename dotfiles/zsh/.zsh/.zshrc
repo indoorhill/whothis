@@ -76,7 +76,7 @@ export CLICOLOR=1
 typeset -U cdpath
 cdpath=(~/code/indoorhill ~/code/*(N/) ~/code)
 
-# --- mise (Java, Node) ---
+# --- mise (Java, Node, Maven) ---
 # `activate` puts the selected JDK and Node on PATH and exports JAVA_HOME,
 # which most JVM build tools read instead of `which java`. It hooks the prompt
 # so both re-resolve on every cd, giving the per-directory switching

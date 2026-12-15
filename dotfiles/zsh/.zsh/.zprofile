@@ -15,9 +15,9 @@ for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
 done
 unset _brew
 
-# mise shims (Java, Node), so non-interactive login shells (IDEs, scripts)
-# find the default JDK and Node too; interactive shells also get JAVA_HOME
-# from `mise activate` in .zshrc.
+# mise shims (Java, Node, Maven), so non-interactive login shells (IDEs,
+# scripts) find the default JDK, Node and mvn too; interactive shells also get
+# JAVA_HOME from `mise activate` in .zshrc.
 export PATH="$HOME/.local/share/mise/shims:$PATH"
 
 # Homebrew's rustup is keg-only: its cargo/rustc proxies live in the keg, not

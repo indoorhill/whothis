@@ -73,6 +73,18 @@ for v in $JAVA_VERSIONS; do
 done
 ensure "java: $JAVA_VERSIONS (first is the default)" java_versions "$@"
 
+# ---- Maven via mise ----
+# Not Homebrew's: its mvn falls back to Homebrew's own OpenJDK whenever
+# JAVA_HOME is unset (IDEs, scripts). mise's shim runs mvn with the JDK mise
+# selects for the directory.
+maven_latest() {
+    case "$1" in
+        check) [ "$(mise config get --global tools.maven)" = latest ] && mise where maven@latest ;;
+        apply) mise use --global --quiet maven@latest >/dev/null ;;
+    esac
+}
+ensure "maven (mise global default)" maven_latest
+
 # ---- Python via uv ----
 # --managed-python: a system python3 (e.g. the Command Line Tools') doesn't count.
 python_installed() { # python_installed check|apply VERSION

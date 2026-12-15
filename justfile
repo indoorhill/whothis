@@ -32,7 +32,7 @@ home:
 git-hooks:
     @scripts/git-hooks.sh
 
-# Node and Java (mise), Rust (rustup) and Python (uv)
+# Node, Java and Maven (mise), Rust (rustup) and Python (uv)
 toolchains:
     @scripts/toolchains.sh
 

@@ -67,6 +67,14 @@ check zsh-syntax-highlighting "(( \${+ZSH_HIGHLIGHT_VERSION} ))"                
 check node 'node --version'
 check rust 'cargo --version'                       # rustup's proxy fails without a default toolchain
 check java "[[ -n \$JAVA_HOME ]] && java -version" # macOS /usr/bin/java is a stub that fails without a JDK
+check maven 'mvn -v'
+# Outside interactive shells nothing exports JAVA_HOME (IDEs, scripts): mvn
+# must still run on the JDK mise selects, not on some other one.
+if env -u JAVA_HOME zsh -lc 'mvn -v' </dev/null 2>/dev/null | grep -q 'runtime: .*/mise/installs/java/'; then
+    ok "maven uses mise's JDK"
+else
+    fail "maven uses mise's JDK" "in a non-interactive login shell, \`mvn -v\` reports a different Java runtime"
+fi
 check python 'uv python find --managed-python 3'
 
 # ---- Login items (scripts/login-items.sh) ----
