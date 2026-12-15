@@ -6,10 +6,9 @@
 . "$(dirname "$0")/lib.sh"
 
 # Java via mise: Temurin, plus Zulu for 8 (Temurin has no arm64 Java 8).
-# Every listed major is installed (mise resolves the newest patch); the last
-# becomes the global default, and .tool-versions / mise.toml switch per
-# directory.
-JAVA_VERSIONS="zulu-8 temurin-11 temurin-17 temurin-21"
+# Every listed major is installed (mise resolves the newest patch); the first
+# is the global default, and .tool-versions / mise.toml switch per directory.
+JAVA_VERSIONS="temurin-21 temurin-17 temurin-11 zulu-8"
 
 # Python: latest CPython 3 via uv.
 PYTHON_VERSION="3"
@@ -43,24 +42,36 @@ rust_stable() {
 ensure "rust stable (default)" rust_stable
 
 # ---- Java via mise ----
-java_installed() { # java_installed check|apply VERSION
-    case "$1" in
-        check) mise where "java@$2" ;;
-        apply) mise install --quiet "java@$2" ;;
+# Every version is listed in mise's global config, not just installed: `mise
+# prune` deletes installed versions that no config selects.
+java_versions() { # java_versions check|apply VERSION...
+    java_mode=$1
+    shift
+    case "$java_mode" in
+        check)
+            # mise prints one version bare and several as ["a", "b"].
+            java_want=""
+            for v in "$@"; do
+                mise where "java@$v" || return 1
+                java_want="$java_want${java_want:+, }\"$v\""
+            done
+            if [ "$#" -eq 1 ]; then java_want=$1; else java_want="[$java_want]"; fi
+            [ "$(mise config get --global tools.java)" = "$java_want" ]
+            ;;
+        apply)
+            for v in "$@"; do
+                set -- "$@" "java@$v"
+                shift
+            done
+            mise use --global --quiet "$@" >/dev/null
+            ;;
     esac
 }
-java_default() { # java_default check|apply VERSION
-    case "$1" in
-        check) [ "$(mise config get --global tools.java)" = "$2" ] ;;
-        apply) mise use --global --quiet "java@$2" >/dev/null ;;
-    esac
-}
-java_default_version=""
+set --
 for v in $JAVA_VERSIONS; do
-    ensure "java@$v" java_installed "$v"
-    java_default_version=$v
+    set -- "$@" "$v"
 done
-ensure "java default: $java_default_version" java_default "$java_default_version"
+ensure "java: $JAVA_VERSIONS (first is the default)" java_versions "$@"
 
 # ---- Python via uv ----
 # --managed-python: a system python3 (e.g. the Command Line Tools') doesn't count.

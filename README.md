@@ -141,7 +141,7 @@ just test-vm              # provision a throwaway macOS VM (tests/vm.sh)
 ## Customization
 
 - `Brewfile` - CLI tools and GUI apps
-- `scripts/toolchains.sh` - Java versions (all installed; the last becomes the
+- `scripts/toolchains.sh` - Java versions (all installed; the first is the
   mise global default) and Python versions
 - `scripts/defaults.sh` - macOS `defaults` entries, one
   `pref DOMAIN KEY TYPE VALUE` line each. Anything that isn't a plain
