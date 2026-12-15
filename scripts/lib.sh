@@ -51,7 +51,16 @@ ensure() {
     if "$_ensure_fn" check "$@" >/dev/null 2>&1; then
         return 0
     fi
-    if "$_ensure_fn" apply "$@"; then
+    # Not `if FN apply`: the shell ignores set -e inside a condition, so an
+    # apply whose first command failed would carry on and could "succeed".
+    set +e
+    (
+        set -e
+        "$_ensure_fn" apply "$@"
+    )
+    _ensure_status=$?
+    set -e
+    if [ "$_ensure_status" -eq 0 ]; then
         _ensure_try=0
         while :; do
             if "$_ensure_fn" check "$@" >/dev/null 2>&1; then

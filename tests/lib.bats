@@ -169,6 +169,13 @@ run_ensure() { # run_ensure ENSURE_ARGS...
     [ "$output" = "error: the state: applying it failed" ]
 }
 
+@test "ensure fails when an early command in apply fails, though a later one would fix it" {
+    run run_ensure "the state" first_step_fails
+    [ "$status" -eq 1 ]
+    [ "$output" = "error: the state: applying it failed" ]
+    [ ! -e "$BATS_TEST_TMPDIR/state" ]
+}
+
 @test "ensure fails when the check still fails after applying" {
     run run_ensure "the state" no_effect
     [ "$status" -eq 1 ]

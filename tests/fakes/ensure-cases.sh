@@ -23,6 +23,16 @@ apply_fails() {
     esac
 }
 
+first_step_fails() {
+    case "$1" in
+        check) [ -f "$STATE" ] ;;
+        apply)
+            false
+            touch "$STATE"
+            ;;
+    esac
+}
+
 no_effect() {
     case "$1" in
         check) false ;;
