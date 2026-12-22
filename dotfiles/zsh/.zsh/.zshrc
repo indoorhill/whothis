@@ -70,11 +70,19 @@ bindkey -M viins '^R' history-incremental-search-backward
 bindkey -M vicmd '^R' history-incremental-search-backward
 export CLICOLOR=1
 
-# --- Node (fnm) ---
-# Fast Node Manager: sets PATH for the default Node and auto-switches when a
-# directory has a .nvmrc/.node-version file.
-if command -v fnm &>/dev/null; then
-    eval "$(fnm env --use-on-cd)"
+# --- Code folders (scripts/home.sh) ---
+# `cd <repo>` works from anywhere. On a name clash my own repos win, then each
+# ~/code/<dir> in turn (organizations, oss, scratch), then ~/code itself.
+typeset -U cdpath
+cdpath=(~/code/indoorhill ~/code/*(N/) ~/code)
+
+# --- mise (Java, Node, Maven) ---
+# `activate` puts the selected JDK and Node on PATH and exports JAVA_HOME,
+# which most JVM build tools read instead of `which java`. It hooks the prompt
+# so both re-resolve on every cd, giving the per-directory switching
+# .tool-versions, mise.toml and .nvmrc/.node-version describe.
+if command -v mise &>/dev/null; then
+    eval "$(mise activate zsh)"
 fi
 
 # --- Prompt ---

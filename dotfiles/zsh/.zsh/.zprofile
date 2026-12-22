@@ -15,22 +15,16 @@ for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
 done
 unset _brew
 
-# mise-managed tool shims (plays Homebrew's role on Linux - see mise_tools in
-# default.config.yml). No-ops until setup.sh installs mise.
+# mise shims (Java, Node, Maven), so non-interactive login shells (IDEs,
+# scripts) find the default JDK, Node and mvn too; interactive shells also get
+# JAVA_HOME from `mise activate` in .zshrc.
 export PATH="$HOME/.local/share/mise/shims:$PATH"
+
+# Homebrew's rustup is keg-only: its cargo/rustc proxies live in the keg, not
+# in ~/.cargo/bin (that only holds `cargo install`ed tools, added below).
+[[ -n "$HOMEBREW_PREFIX" ]] && export PATH="$HOMEBREW_PREFIX/opt/rustup/bin:$PATH"
 
 # Personal bin dirs, prepended after brew so they take priority
 mkdir -p "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.cargo/bin:$PATH"
-
-export CLAUDE_CODE_MAX_OUTPUT_TOKENS=64000
-
-# SDKMAN (Java version management), installed via Homebrew tap sdkman/tap/sdkman-cli.
-# Guarded so it no-ops cleanly until brew + the formula are installed.
-if [[ -n "$HOMEBREW_PREFIX" ]]; then
-    # brew guarantees the opt/<formula> symlink, so derive the path directly
-    # instead of the slow `brew --prefix sdkman-cli` formula-load fork each login.
-    export SDKMAN_DIR="$HOMEBREW_PREFIX/opt/sdkman-cli/libexec"
-    [[ -s "${SDKMAN_DIR}/bin/sdkman-init.sh" ]] && source "${SDKMAN_DIR}/bin/sdkman-init.sh"
-fi

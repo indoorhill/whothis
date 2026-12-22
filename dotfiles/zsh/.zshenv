@@ -18,3 +18,7 @@ export EDITOR='vim'         # default editor
 # setting it for an incoming ForwardAgent session) isn't clobbered.
 [[ -S "$HOME/.ssh/proton-pass-agent.sock" ]] && export SSH_AUTH_SOCK="$HOME/.ssh/proton-pass-agent.sock"
 export HOMEBREW_NO_ANALYTICS=1  # opt out of Homebrew usage analytics
+
+export GRANTED_ENABLE_AUTO_REASSUME=true  # auto assume AWS default role
+
+alias assume=". assume"

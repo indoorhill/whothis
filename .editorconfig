@@ -1,0 +1,25 @@
+root = true
+
+[*]
+end_of_line = lf
+insert_final_newline = true
+
+# Shell scripts; shfmt reads these too (`just check`). The test fakes have no
+# extension, so they get their own section.
+[*.{sh,bash,bats}]
+indent_style = space
+indent_size = 4
+switch_case_indent = true
+binary_next_line = true
+
+[tests/fakes/*]
+indent_style = space
+indent_size = 4
+switch_case_indent = true
+binary_next_line = true
+
+[.githooks/*]
+indent_style = space
+indent_size = 4
+switch_case_indent = true
+binary_next_line = true

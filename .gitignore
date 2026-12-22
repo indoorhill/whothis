@@ -13,3 +13,6 @@ vim/undodir/*
 # macos
 .DS_Store
 
+# keys never belong in git
+*.pub
+

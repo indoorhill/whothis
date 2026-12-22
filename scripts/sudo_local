@@ -1,0 +1,2 @@
+# Managed by whothis (scripts/hardening.sh). Enables Touch ID for sudo.
+auth       sufficient     pam_tid.so

@@ -1,0 +1,50 @@
+#!/bin/bash
+# Fake `defaults` for tests/lib.bats. Keeps each key as a file under
+# $FAKE_DEFAULTS_DIR/<global|current>/<domain>/<key> holding "type\nvalue",
+# and logs every write to $FAKE_DEFAULTS_DIR/writes.
+set -euo pipefail
+
+scope=global
+if [ "$1" = -currentHost ]; then
+    scope=current
+    shift
+fi
+cmd=$1
+shift
+if [ "$1" = -app ]; then
+    domain="app:$2"
+    shift 2
+else
+    domain=$1
+    shift
+fi
+key=$1
+file="$FAKE_DEFAULTS_DIR/$scope/$domain/$key"
+
+case "$cmd" in
+    read-type)
+        [ -f "$file" ] || exit 1
+        echo "Type is $(sed -n 1p "$file")"
+        ;;
+    read)
+        [ -f "$file" ] || exit 1
+        sed -n 2p "$file"
+        ;;
+    write)
+        type=${2#-}
+        value=$3
+        case "$type:$value" in
+            boolean:true | boolean:YES) value=1 ;;
+            boolean:false | boolean:NO) value=0 ;;
+        esac
+        echo "$scope $domain $key -$type $3" >>"$FAKE_DEFAULTS_DIR/writes"
+        # FAKE_DEFAULTS_LOSE_WRITES=1: the write "succeeds" but doesn't stick.
+        [ -z "${FAKE_DEFAULTS_LOSE_WRITES:-}" ] || exit 0
+        mkdir -p "${file%/*}"
+        printf '%s\n%s\n' "$type" "$value" >"$file"
+        ;;
+    *)
+        echo "fake defaults: unsupported command $cmd" >&2
+        exit 2
+        ;;
+esac
